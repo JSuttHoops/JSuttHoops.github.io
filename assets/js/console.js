@@ -424,7 +424,7 @@ if (destination) {
   document.title = destination.title + ' · Jacob Sutton';
   const page = document.createElement('main');
   page.className = 'channel-page ' + route;
-  page.innerHTML = '<header><span class="channel-monogram" aria-hidden="true">JS</span><h1></h1></header><article><p class="lead"></p><div class="channel-library"></div></article><footer class="interior-dock"><a class="action-button" href="/">Channel Menu</a></footer>';
+  page.innerHTML = '<header><img class="site-wordmark" src="/assets/images/jacob-sutton.png" width="454" height="64" alt="Jacob Sutton"><h1></h1></header><article><p class="lead"></p><div class="channel-library"></div></article><footer class="interior-dock"><a class="action-button" href="/">Channel Menu</a></footer>';
   page.querySelector('h1').textContent = destination.title;
   page.querySelector('.lead').textContent = destination.description;
   const library = page.querySelector('.channel-library');

@@ -1,0 +1,13 @@
+@font-face {
+  font-family: "FOT-RodinNTLG Pro";
+  src: url("../fonts/rodin-ntlg-db.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+
+:root {
+  --os-font: "FOT-RodinNTLG Pro", "Segoe UI", sans-serif;
+}
+
+.site-wordmark { display: block; width: clamp(145px, 19vw, 218px); height: auto; }

@@ -38,7 +38,7 @@ body {
   overflow-x: clip;
   background: var(--background);
   color: var(--text);
-  font-family: "Poppins", system-ui, sans-serif;
+  font-family: var(--os-font);
   font-size: 15px;
   line-height: 1.7;
 }
@@ -634,3 +634,6 @@ body:has(.reader-return) {
 body:has(.reader-return) .heatmap-layer,body:has(.reader-return) .site-header { display:none; }
 .reader-return { display:inline-block; margin:12px 0 20px; border:1px solid #8eacbf; border-radius:30px; background:linear-gradient(white,#d9e8ed); padding:9px 18px; color:#28495a; font-weight:650; text-decoration:none; }
 .article-main:has(.reader-return) .article-shell { padding:clamp(18px,5vw,62px); border:2px solid white; border-top:8px solid #45669a; border-radius:18px; background:#fbfdff; box-shadow:0 5px 22px #263d5730; color:#233647; }
+
+.reader-bar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin:12px 0 20px; }
+.reader-bar .reader-return { margin:0; }

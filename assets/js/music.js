@@ -24,15 +24,30 @@
   button.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="waves" d="M15 8q4 4 0 8m3-11q7 7 0 14"/><path class="silent" d="m16 9 5 6m0-6-5 6"/></svg>';
 
   let muted = false;
+  function unlock(event) {
+    if (!button.contains(event.target)) play();
+  }
+  function clearUnlock() {
+    document.removeEventListener('click', unlock);
+    document.removeEventListener('keydown', unlock);
+  }
   function play() {
-    if (!muted && track.paused) track.play().catch(() => {});
+    clearUnlock();
+    if (muted || !track.paused) return;
+    const requested = track;
+    requested.play().catch(error => {
+      if (error.name === 'NotAllowedError' && requested === track && !muted) {
+        document.addEventListener('click', unlock);
+        document.addEventListener('keydown', unlock);
+      }
+    });
   }
   function applyMute(value) {
     muted = value;
     button.setAttribute('aria-pressed', String(muted));
     button.title = muted ? 'Unmute audio' : 'Mute audio';
     document.documentElement.toggleAttribute('data-muted', muted);
-    if (muted) track.pause();
+    if (muted) { clearUnlock(); track.pause(); }
     else play();
   }
 
@@ -53,15 +68,10 @@
   window.addEventListener('storage', event => {
     if (event.key === 'portfolio-muted') applyMute(event.newValue === 'true');
   });
-  for (const event of ['click','keydown']) {
-    document.addEventListener(event, e => {
-      if (!button.contains(e.target)) play();
-    });
-  }
   function restorePlayback() {
     try {
       const position = Number(sessionStorage.getItem(positionKey()));
-      if (Number.isFinite(position) && position >= 0) track.currentTime = position;
+      if (Number.isFinite(position) && position > 0 && Math.abs(position - track.currentTime) > .1) track.currentTime = position;
       muted = localStorage.getItem('portfolio-muted') === 'true';
     } catch {}
     applyMute(muted);

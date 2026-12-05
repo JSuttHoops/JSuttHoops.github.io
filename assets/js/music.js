@@ -1,8 +1,22 @@
 // The end of the recording is mixed with its first three seconds in the asset.
 // Native looping carries that overlap straight into the next phrase.
 (() => {
-  const track = new Audio('/assets/audio/menu-loop.webm');
-  track.loop = true;
+  function soundtrack() {
+    return new URLSearchParams(location.search).get('channel') === 'reading' ? 'reading' : 'menu';
+  }
+  const tracks = new Map();
+  function loadTrack(name) {
+    if (!tracks.has(name)) {
+      const audio = new Audio();
+      audio.preload = 'auto';
+      audio.loop = true;
+      audio.src = '/assets/audio/' + name + '-loop.webm';
+      tracks.set(name, audio);
+    }
+    return tracks.get(name);
+  }
+  let name = soundtrack();
+  let track = loadTrack(name);
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'music-toggle';
@@ -46,16 +60,31 @@
   }
   function restorePlayback() {
     try {
-      const position = Number(sessionStorage.getItem('portfolio-music-time'));
+      const position = Number(sessionStorage.getItem(positionKey()));
       if (Number.isFinite(position) && position >= 0) track.currentTime = position;
       muted = localStorage.getItem('portfolio-muted') === 'true';
     } catch {}
     applyMute(muted);
   }
+  window.addEventListener('readingpreview', () => loadTrack('reading'));
+  window.addEventListener('channelchange', () => {
+    const next = soundtrack();
+    if (next !== name) {
+      track.pause();
+      try { sessionStorage.setItem(positionKey(), String(track.currentTime)); } catch {}
+      name = next;
+      track = loadTrack(name);
+      restorePlayback();
+    }
+    placeButton();
+  });
+  function positionKey() {
+    return name === 'menu' ? 'portfolio-music-time' : 'portfolio-reading-time';
+  }
   restorePlayback();
   window.addEventListener('pageshow', event => { if (event.persisted) restorePlayback(); });
   window.addEventListener('pagehide', () => {
     track.pause();
-    try { sessionStorage.setItem('portfolio-music-time', String(track.currentTime)); } catch {}
+    try { sessionStorage.setItem(positionKey(), String(track.currentTime)); } catch {}
   });
 })();

@@ -1,29 +1,8 @@
-import { mkdir, readFile, writeFile, cp, stat } from "node:fs/promises";
+import { mkdir, readFile, writeFile, cp } from "node:fs/promises";
 import path from "node:path";
 
 const root = process.cwd();
 const siteDir = path.join(root, "_site");
-const localCursors = path.join(root, "_local", "console-cursors");
-
-async function renderLocalCursorStyle() {
-  try {
-    if (!(await stat(localCursors)).isDirectory()) return "";
-  } catch (error) {
-    if (error.code === "ENOENT") return "";
-    throw error;
-  }
-  await cp(localCursors, path.join(siteDir, "assets", "local-cursors"), { recursive: true });
-  return `<style>
-    @media (pointer: fine) {
-      .console, .channel-dialog {
-        --hand: url('/assets/local-cursors/Wii%20Cursor.cur'), auto;
-        --hand-link: url('/assets/local-cursors/wii-pointer-blue.cur'), pointer;
-        --hand-pressed: url('/assets/local-cursors/wii-grab.cur'), pointer;
-      }
-    }
-  </style>`;
-}
-
 function stripFrontMatter(source) {
   return source.replace(/^---[\s\S]*?---\s*/, "");
 }
@@ -91,9 +70,7 @@ await mkdir(siteDir, { recursive: true });
 const indexSource = await readFile(path.join(root, "index.html"), "utf8");
 const indexPage = parseFrontMatter(indexSource);
 const consoleLayout = await readFile(path.join(root, "_layouts", "console.html"), "utf8");
-const localCursorStyle = await renderLocalCursorStyle();
 const indexHtml = renderLiquidBasics(consoleLayout, indexPage)
-  .replace("</head>", `${localCursorStyle}\n  </head>`)
   .replace("    {{ content }}", () => stripFrontMatter(indexSource).trim());
 await writeFile(path.join(siteDir, "index.html"), indexHtml);
 

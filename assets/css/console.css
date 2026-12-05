@@ -6,9 +6,6 @@
   --ink: #263c4b;
   --quiet: #526d7b;
   --focus: #007e9e;
-  --hand: url('https://www.rw-designer.com/cursor-download/23165/Wii%20Cursor.cur'), url('../images/console-pointer.svg') 11 3, auto;
-  --hand-link: url('https://www.rw-designer.com/cursor-download/23178/wii-pointer-blue.cur'), url('../images/console-pointer.svg') 11 3, pointer;
-  --hand-pressed: url('https://www.rw-designer.com/cursor-download/23167/wii-grab.cur'), url('../images/console-pointer.svg') 11 3, pointer;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -490,3 +487,52 @@ body:has(.channel-dialog[open]) { overflow: hidden; }
 .channel-boot { position: fixed; z-index: 20; inset: 0; display: grid; place-content: center; justify-items: center; gap: 20px; background: radial-gradient(ellipse,#182a33,#060c11 75%); color: #e6f6ff; font-size: 18px; letter-spacing: .04em; }
 .channel-boot::before { content: ''; width: 52px; height: 52px; border: 5px dotted #65818e; border-top-color: #efffff; border-radius: 50%; animation: channel-spin 1s linear infinite; }
 @keyframes channel-spin { to { transform: rotate(360deg); } }
+
+.channel-page.reading { transform-origin: top left; }
+.channel-dialog.launching-shelf::backdrop { backdrop-filter:none; animation:shelf-backdrop 720ms both; }
+@keyframes shelf-backdrop { to { opacity:0; } }
+.channel-dialog:has(#channel-preview:not([hidden])) {
+  inset:0; margin:auto; width:calc(100vw - 12px); height:calc(100dvh - 12px);
+  max-width:none; max-height:none; border:0; border-radius:3% / 5%; background:#fff;
+}
+.channel-dialog::backdrop { background:#050707; }
+.channel-screen:has(#channel-preview:not([hidden])) {
+  display:grid; grid-template-rows:auto minmax(0,1fr); height:100%;
+  background:linear-gradient(white 56%,#f1f7f8);
+}
+.channel-screen:has(#channel-preview:not([hidden])) .channel-topline {
+  justify-content:center; align-items:center; padding:clamp(19px,4vh,45px) 58px;
+  border:0; background:transparent; text-align:center;
+}
+.channel-screen:has(#channel-preview:not([hidden])) h2 {
+  color:#47717b; font-size:clamp(22px,min(5.8vw,7vh),76px);
+  line-height:1.14; text-shadow:0 2px white,0 5px 0 #acd1d555;
+}
+#channel-preview { display:grid; min-height:0; grid-template-rows:minmax(0,1fr) auto auto; }
+#channel-preview .preview-stage { padding:0; min-height:0; background:transparent; }
+#channel-preview .preview-media { height:100%; border:0; border-radius:0; box-shadow:none; }
+#channel-preview .preview-caption { text-align:center; }
+#channel-preview .preview-controls {
+  align-items:center; padding:clamp(8px,2.6vh,26px) 16px;
+  background:repeating-linear-gradient(0deg,#ffffff2a 0 1px,transparent 1px 4px),linear-gradient(#e6e7e3,#caccc8);
+}
+#channel-preview .preview-controls .action-button {
+  min-width:clamp(110px,26vw,360px); padding:.45em 1em; border:2px solid #82c9de;
+  border-radius:999px; font-size:clamp(17px,3vh,32px); color:#315766;
+  background:linear-gradient(#fff 48%,#e9f1f4 51%,#d4e2e8); box-shadow:inset 0 0 8px #9fb5c750;
+}
+#channel-preview .page-arrow { background:transparent; border:0; box-shadow:none; width:clamp(38px,5vw,80px); }
+#channel-preview .preview-media:has(.cover-art) {
+  background:radial-gradient(ellipse at 50% 87%,#bdd9dc,transparent 53%),linear-gradient(#fff 38%,#e9f5f6 85%,#ccdcde);
+}
+#channel-preview .cover-art {
+  gap:clamp(8px,3vw,52px); height:75%; background:none;
+  -webkit-box-reflect:below 2px linear-gradient(transparent 64%,#0003);
+}
+#channel-preview .cover-art img { height:90%; max-width:24%; filter:drop-shadow(0 12px 9px #36596450); }
+@media(prefers-reduced-motion:no-preference) {
+  #channel-preview .cover-art img { animation:book-float 3.6s ease-in-out infinite alternate; }
+  #channel-preview .cover-art img:nth-child(2) { animation-delay:-2.2s; }
+  #channel-preview .cover-art img:nth-child(3) { animation-delay:-1.1s; }
+}
+@keyframes book-float { from { translate:0 -3%; } to { translate:0 4%; } }

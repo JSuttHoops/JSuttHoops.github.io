@@ -35,3 +35,14 @@ html[data-return]::view-transition-new(root) { animation-name: screen-return-in;
 .channel-topline { position:relative; padding-right:60px; }
 .channel-topline .music-toggle, .book-viewer > .music-toggle { position:absolute; right:8px; top:6px; }
 .book-viewer .book-spread { padding-top:52px; }
+
+@media (pointer: fine) {
+  :root {
+    --hand: url('../images/cursors/hand.png') 16 4, auto;
+    --hand-link: url('../images/cursors/point.png') 22 2, pointer;
+    --hand-pressed: url('../images/cursors/grab.png') 22 20, pointer;
+    cursor: var(--hand);
+  }
+  :is(a, button:enabled, label, input[type="checkbox"]) { cursor: var(--hand-link); }
+  :is(a, button:enabled, label, input[type="checkbox"]):active { cursor: var(--hand-pressed); }
+}

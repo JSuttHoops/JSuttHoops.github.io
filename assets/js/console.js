@@ -59,6 +59,9 @@ const clockDate = byId('clock-date');
 const localDate = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let activeChannel;
+let readingPage;
+let shelfReady;
+let launchAttempt = 0;
 let opener = null;
 let zoom;
 let closingPreview = false;
@@ -158,6 +161,15 @@ function showPreview(channel) {
   launch.className = 'action-button primary';
   launch.href = channel.launch || '?channel=' + (channel.id || (channel === systemChannels.menu ? 'menu' : 'contact'));
   start.replaceChildren(launch);
+  if (channel.id === 'reading') {
+    prepareShelf(channel);
+    window.dispatchEvent(new Event('readingpreview'));
+    launch.onclick = event => {
+      if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      launchShelf(channel, launch.href);
+    };
+  }
   if (!channel.launch && !document.querySelector('link[rel="prefetch"][href="' + launch.href + '"]')) {
     const hint = document.createElement('link');
     hint.rel = 'prefetch';
@@ -310,7 +322,7 @@ dialog.addEventListener('cancel', (event) => {
   closeChannel();
 });
 dialog.addEventListener('close', () => {
-  if (dialog.open) return;
+  if (dialog.open || isReadingRoute()) return;
   zoom?.cancel();
   closingPreview = false;
   opener?.focus({ preventScroll: true });
@@ -406,7 +418,7 @@ function buildAlbum(library) {
       openBook();
     };
   }
-  openBooks.get(history.state?.shelfBook)?.();
+  if (isReadingRoute()) openBooks.get(history.state?.shelfBook)?.();
   const source = catalog.querySelector(':scope > a');
   library.append(source);
   source.className = 'shelf-source';
@@ -420,8 +432,7 @@ byId('portfolio-content').hidden = true;
 const route = new URLSearchParams(location.search).get('channel');
 const destination = channels.find(channel => channel.id === route && !channel.launch)
   || (route === 'contact' ? systemChannels.contact : route === 'menu' ? systemChannels.menu : null);
-if (destination) {
-  document.title = destination.title + ' · Jacob Sutton';
+function createChannelPage(route, destination) {
   const page = document.createElement('main');
   page.className = 'channel-page ' + route;
   page.innerHTML = '<header><img class="site-wordmark" src="/assets/images/jacob-sutton.png" width="454" height="64" alt="Jacob Sutton"><h1></h1></header><article><p class="lead"></p><div class="channel-library"></div></article><footer class="interior-dock"><a class="action-button" href="/">Channel Menu</a></footer>';
@@ -445,11 +456,61 @@ if (destination) {
     link.href = href;
     library.append(link);
   }
-  document.body.append(page);
-  if (route === 'reading' && !reducedMotion.matches && !('onpagereveal' in window)) {
-    page.animate([{transform:'scale(.85)', opacity:.6}, {transform:'none', opacity:1}],
-      {duration:380, easing:'cubic-bezier(.18,.75,.25,1)'});
+  return page;
+}
+
+function isReadingRoute() {
+  return new URLSearchParams(location.search).get('channel') === 'reading';
+}
+
+function prepareShelf(channel) {
+  if (readingPage) return;
+  readingPage = createChannelPage('reading', channel);
+  shelfReady = Promise.all(Array.from(readingPage.querySelectorAll('img'), img => img.decode().catch(() => {})));
+}
+
+function showShelf(channel) {
+  prepareShelf(channel);
+  document.body.append(readingPage);
+  consoleMenu.hidden = true;
+  document.title = channel.title + ' · Jacob Sutton';
+  window.dispatchEvent(new Event('channelchange'));
+}
+
+async function launchShelf(channel, href) {
+  const attempt = ++launchAttempt;
+  await Promise.race([shelfReady, new Promise(resolve => setTimeout(resolve, 900))]);
+  if (attempt !== launchAttempt || !dialog.open || activeChannel !== channel || closingPreview || isReadingRoute()) return;
+  zoom?.cancel();
+  const rect = dialog.getBoundingClientRect();
+  history.pushState({}, '', href);
+  showShelf(channel);
+  if (!reducedMotion.matches) {
+    dialog.classList.add('launching-shelf');
+    const timing = {duration: 720, easing: 'cubic-bezier(.22,.68,.24,1)', fill: 'both'};
+    const grow = dialog.animate([
+      {transform:'none', opacity:1},
+      {transform:`translate(${-rect.left-innerWidth*.16}px,${-rect.top-innerHeight*.16}px) scale(${1.32*innerWidth/rect.width},${1.32*innerHeight/rect.height})`, opacity:0}
+    ], timing);
+    const reveal = readingPage.animate([
+      {transform:`translate(${rect.left+innerWidth*.09}px,${rect.top+innerHeight*.09}px) scale(${rect.width*.82/innerWidth},${rect.height*.82/innerHeight})`, opacity:.15},
+      {transform:'none', opacity:1}
+    ], timing);
+    await Promise.allSettled([grow.finished,reveal.finished]);
+    grow.cancel();
+    reveal.cancel();
+    dialog.classList.remove('launching-shelf');
   }
+  if (!isReadingRoute()) return;
+  dialog.close();
+  readingPage.querySelector('h1').tabIndex = -1;
+  readingPage.querySelector('h1').focus({preventScroll:true});
+}
+
+if (destination) {
+  document.title = destination.title + ' · Jacob Sutton';
+  const page = createChannelPage(route, destination);
+  document.body.append(page);
   if (route !== 'reading' && !reducedMotion.matches) {
     const boot = document.createElement('div');
     boot.className = 'channel-boot';
@@ -469,6 +530,20 @@ if (destination) {
   }
 } else {
   consoleMenu.hidden = false;
-  window.addEventListener('hashchange', openLinkedChannel);
+  const menuTitle = document.title;
+  window.addEventListener('popstate', () => {
+    ++launchAttempt;
+    if (isReadingRoute()) {
+      if (!readingPage?.isConnected) showShelf(channels.find(channel => channel.id === 'reading'));
+      if (dialog.open) dialog.close();
+    } else if (readingPage?.isConnected) {
+      readingPage.remove();
+      consoleMenu.hidden = false;
+      document.title = menuTitle;
+      window.dispatchEvent(new Event('channelchange'));
+      openLinkedChannel();
+    }
+  });
+  window.addEventListener('hashchange', () => { if (!isReadingRoute() && !(dialog.open && activeChannel.id === location.hash.slice(1))) openLinkedChannel(); });
   openLinkedChannel();
 }

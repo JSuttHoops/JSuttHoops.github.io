@@ -158,6 +158,12 @@ function showPreview(channel) {
   launch.className = 'action-button primary';
   launch.href = channel.launch || '?channel=' + (channel.id || (channel === systemChannels.menu ? 'menu' : 'contact'));
   start.replaceChildren(launch);
+  if (!channel.launch && !document.querySelector('link[rel="prefetch"][href="' + launch.href + '"]')) {
+    const hint = document.createElement('link');
+    hint.rel = 'prefetch';
+    hint.href = launch.href;
+    document.head.append(hint);
+  }
   const index = channels.indexOf(channel);
   channelBack.hidden = channelNext.hidden = index < 0;
   channelBack.disabled = index <= 0;
@@ -167,14 +173,14 @@ function showPreview(channel) {
   dialog.scrollTop = 0;
 }
 
-function animateZoom(from, closing = false) {
+function animateZoom(from, closing = false, surface = dialog) {
   if (!from || reducedMotion.matches) return;
   zoom?.cancel();
-  const to = dialog.getBoundingClientRect();
+  const to = surface.getBoundingClientRect();
   const tile = `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})`;
   const small = { transform: tile, opacity: .55 };
   const large = { transform: 'none', opacity: 1 };
-  zoom = dialog.animate(closing ? [large, small] : [small, large], {
+  zoom = surface.animate(closing ? [large, small] : [small, large], {
     duration: closing ? 200 : 430,
     easing: closing ? 'cubic-bezier(.55, 0, .85, .45)' : 'cubic-bezier(.22, .8, .27, 1)',
   });
@@ -224,16 +230,24 @@ function browseChannel(direction) {
   const index = channels.indexOf(activeChannel);
   const channel = channels[index + direction];
   if (index < 0 || !channel || closingPreview) return;
+  if (history.state?.preview) history.replaceState({preview:channel.id}, '', '#' + channel.id);
   showPreview(channel);
+  if (!reducedMotion.matches) {
+    preview.animate([
+      {transform: `translateX(${direction * 12}%) scale(.86)`, opacity: .2},
+      {transform: 'none', opacity: 1}
+    ], {duration: 340, easing: 'ease-out'});
+  }
   opener = grid.querySelector(`[data-channel="${channel.id}"]`);
   if (document.activeElement === document.body) preview.querySelector('[data-close]').focus();
   playChime();
 }
 
-function closeChannel() {
+function closeChannel(fromHistory = false) {
   if (closingPreview) return;
+  if (!fromHistory && history.state?.preview) { history.back(); return; }
   closingPreview = true;
-  const animation = channelBody.hidden && animateZoom(opener?.getBoundingClientRect(), true);
+  const animation = animateZoom(opener?.getBoundingClientRect(), true);
   if (animation) {
     void animation.finished.then(() => dialog.close()).catch(() => {});
   } else {
@@ -245,17 +259,25 @@ function openLinkedChannel() {
   const id = location.hash.slice(1);
   const channel = channels.find((entry) => entry.id === id);
   if (channel) openChannel(channel, grid.querySelector(`[data-channel="${id}"]`));
+  else if (systemChannels[id]) {
+    openChannel(systemChannels[id], byId(id === 'menu' ? 'settings-button' : 'contact-button'));
+    if (id === 'menu') enterChannel();
+  } else if (dialog.open) closeChannel(true);
 }
 
 grid.addEventListener('click', (event) => {
   const trigger = event.target.closest('[data-channel]');
-  if (trigger) openChannel(channels.find((channel) => channel.id === trigger.dataset.channel), trigger);
+  if (trigger) {
+    history.pushState({preview:trigger.dataset.channel}, '', '#' + trigger.dataset.channel);
+    openLinkedChannel();
+  }
 });
 
 channelBack.addEventListener('click', () => browseChannel(-1));
 channelNext.addEventListener('click', () => browseChannel(1));
 byId('back-to-preview').addEventListener('click', () => {
   showPreview(activeChannel);
+  if (!reducedMotion.matches) preview.animate([{transform:'scale(1.15)', opacity:0}, {transform:'none', opacity:1}], {duration:320});
   byId('channel-start').firstElementChild.focus();
 });
 
@@ -273,8 +295,10 @@ for (const [buttonId, iconId, channel] of [
   const button = byId(buttonId);
   byId(iconId).innerHTML = artwork(channel.art);
   button.addEventListener('click', () => {
-    openChannel(channel, button);
-    if (channel === systemChannels.menu) enterChannel();
+    const id = channel === systemChannels.menu ? 'menu' : 'contact';
+    history.pushState({preview:id}, '', '#' + id);
+    openLinkedChannel();
+
   });
 }
 
@@ -319,23 +343,70 @@ function buildAlbum(library) {
     book.textContent = 'View on The StoryGraph';
     covers.append(card);
   }
+  let selected;
+  let returning = false;
+  const back = document.createElement('button');
+  back.className = 'action-button';
+  back.textContent = 'Back to shelf';
+  async function closeBook() {
+    if (returning) return;
+    returning = true;
+    await animateZoom(selected.getBoundingClientRect(), true, viewer)?.finished.catch(() => {});
+    if (history.state?.shelfBook) { returning = false; return; }
+    viewer.close();
+    selected.focus({preventScroll: true});
+    returning = false;
+  }
+  function returnToShelf() {
+    if (history.state?.shelfBook) history.back();
+    else closeBook();
+  }
+  const openBooks = new Map();
+  window.addEventListener('popstate', event => {
+    if (openBooks.has(event.state?.shelfBook)) openBooks.get(event.state.shelfBook)();
+    else if (viewer.open) closeBook();
+  });
+  back.onclick = returnToShelf;
+  viewer.addEventListener('cancel', event => { event.preventDefault(); returnToShelf(); });
   for (const card of covers.children) {
-    const detail = card.cloneNode(true);
+    const image = card.querySelector('img').cloneNode();
+    const heading = document.createElement('h2');
+    heading.id = 'book-detail-title';
+    heading.textContent = card.querySelector('.book-title').textContent;
+    const author = card.querySelector('.book-author').cloneNode(true);
+    const synopsis = document.createElement('p');
+    synopsis.textContent = card.querySelector('em')?.textContent || card.querySelector('a').dataset.synopsis;
+    const label = document.createElement('h3');
+    label.textContent = 'Synopsis';
+    const copy = document.createElement('section');
+    copy.append(heading, author, label, synopsis);
+    const links = document.createElement('footer');
+    links.append(...Array.from(card.querySelectorAll('a'), link => link.cloneNode(true)));
+    const detail = document.createElement('div');
+    detail.className = 'book-spread';
+    detail.append(image, copy);
     const button = document.createElement('button');
     button.className = 'album-cover';
     button.append(card.querySelector('img'), card.querySelector('.book-title'));
     button.querySelector('img').alt = '';
     card.replaceChildren(button);
-    button.onclick = () => {
-      const back = document.createElement('button');
-      back.className = 'action-button';
-      back.textContent = 'Back to shelf';
-      back.onclick = () => viewer.close();
-      viewer.replaceChildren(detail, back);
+    const openBook = () => {
+      selected = button;
+      links.prepend(back);
+      viewer.replaceChildren(detail, links);
+      viewer.setAttribute('aria-labelledby', heading.id);
       viewer.showModal();
-      back.focus();
+      animateZoom(button.getBoundingClientRect(), false, viewer);
+      back.focus({preventScroll: true});
+    };
+    const key = image.getAttribute('src');
+    openBooks.set(key, openBook);
+    button.onclick = () => {
+      history.pushState({shelfBook:key}, '');
+      openBook();
     };
   }
+  openBooks.get(history.state?.shelfBook)?.();
   const source = catalog.querySelector(':scope > a');
   library.append(source);
   source.className = 'shelf-source';
@@ -382,7 +453,15 @@ if (destination) {
     boot.textContent = 'Opening ' + destination.title;
     page.inert = true;
     document.body.append(boot);
-    setTimeout(() => { boot.remove(); page.inert = false; }, 850);
+    const artwork = Array.from(page.querySelectorAll('img'), image => image.decode().catch(() => {}));
+    Promise.all([new Promise(resolve => setTimeout(resolve, 420)),
+      Promise.race([Promise.all(artwork), new Promise(resolve => setTimeout(resolve, 1400))])
+    ]).then(async () => {
+      await boot.animate([{opacity:1},{opacity:0}], {duration:220}).finished;
+      boot.remove();
+      page.inert = false;
+      page.animate([{transform:'scale(.92)', opacity:.65},{transform:'none', opacity:1}], {duration:320,easing:'ease-out'});
+    });
   }
 } else {
   consoleMenu.hidden = false;

@@ -1,0 +1,12 @@
+@view-transition { navigation: auto; }
+@keyframes screen-out { to { transform: scale(1.24); opacity: 0; } }
+@keyframes screen-in { from { transform: scale(.82); opacity: 0; } }
+@keyframes screen-return-out { to { transform: scale(.8); opacity: 0; } }
+@keyframes screen-return-in { from { transform: scale(1.22); opacity: 0; } }
+::view-transition-old(root) { animation: screen-out 380ms ease-in both; }
+::view-transition-new(root) { animation: screen-in 420ms cubic-bezier(.18,.75,.25,1) 80ms both; }
+html[data-return]::view-transition-old(root) { animation-name: screen-return-out; }
+html[data-return]::view-transition-new(root) { animation-name: screen-return-in; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: .01ms; animation-delay: 0s; }
+}

@@ -38,7 +38,7 @@ const channels = [
     launch: 'https://cerebrohoops.com/' },
   { id: 'writing', title: 'Writing Channel', kind: 'Essays & notes', media: { src: '/assets/images/narrative-economics-nba/image5.jpg' }, color: 'yellow',
     description: 'Short notes, longer analysis, and occasional pieces about how the tools work.', section: 'writing', links: [['Read the featured essay', '/writing/narrative-economics-nba/']] },
-  { id: 'reading', title: 'Reading Channel', kind: 'Bookshelf', media: { covers: ['why-we-click', 'flourish', 'how-to-read-numbers'] }, color: 'cream',
+  { id: 'reading', title: 'Reading Channel', kind: 'Bookshelf', media: { covers: ['paved-paradise', 'flourish', 'how-to-read-numbers'] }, color: 'cream',
     description: 'Books, essays, reports, and links worth returning to.', section: 'reading' },
 ];
 

@@ -7,6 +7,31 @@
 ::view-transition-new(root) { animation: screen-in 420ms cubic-bezier(.18,.75,.25,1) 80ms both; }
 html[data-return]::view-transition-old(root) { animation-name: screen-return-out; }
 html[data-return]::view-transition-new(root) { animation-name: screen-return-in; }
+/* The browser interpolates the preview window's bounds into the full shelf. */
+.channel-dialog[open]:has(#channel-start a[href="?channel=reading"]),
+.channel-page.reading { view-transition-name: reading-screen; }
+::view-transition-group(reading-screen) {
+  animation-duration: 560ms;
+  animation-timing-function: cubic-bezier(.18,.75,.25,1);
+}
+::view-transition-old(reading-screen), ::view-transition-new(reading-screen) {
+  width:100%; height:100%; object-fit:cover; object-position:center top;
+}
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: .01ms; animation-delay: 0s; }
 }
+
+.music-toggle {
+  display:inline-grid; place-items:center; flex:none; width:44px; height:44px;
+  border:1px solid #95b8c8; border-radius:50%; color:#315b70;
+  background:linear-gradient(#fff,#e2eff4); cursor:var(--hand-link,pointer);
+}
+.music-toggle:focus-visible { outline:3px solid #1780a1; outline-offset:2px; }
+.music-toggle .silent, .music-toggle[aria-pressed="true"] .waves { display:none; }
+.music-toggle[aria-pressed="true"] .silent { display:block; }
+.console-header .profile-link, .reader-bar .reader-return { margin-left:auto; }
+.console-header .music-toggle { margin-left:8px; }
+.channel-page header .music-toggle { margin-left:auto; }
+.channel-topline { position:relative; padding-right:60px; }
+.channel-topline .music-toggle, .book-viewer > .music-toggle { position:absolute; right:8px; top:6px; }
+.book-viewer .book-spread { padding-top:52px; }

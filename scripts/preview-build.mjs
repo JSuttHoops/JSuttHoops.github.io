@@ -106,6 +106,17 @@ const articleDir = path.join(siteDir, "writing", "narrative-economics-nba");
 await mkdir(articleDir, { recursive: true });
 await writeFile(path.join(articleDir, "index.html"), articleHtml);
 
-await cp(path.join(root, "assets"), path.join(siteDir, "assets"), { recursive: true, force: true });
+await cp(path.join(root, "assets"), path.join(siteDir, "assets"), {
+  recursive: true,
+  // A playing track can keep the preview file open on Windows.
+  async filter(source, target) {
+    if (!source.endsWith(".webm")) return true;
+    const previous = await readFile(target).catch(error => {
+      if (error.code === "ENOENT") return null;
+      throw error;
+    });
+    return !previous || !previous.equals(await readFile(source));
+  },
+});
 
 console.log(`Preview written to ${siteDir}`);

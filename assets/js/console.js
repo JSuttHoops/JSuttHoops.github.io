@@ -76,7 +76,7 @@ function readPreferences() {
 const preferences = readPreferences();
 
 function playChime(closing = false) {
-  if (!preferences.sound || !window.AudioContext) return;
+  if (document.documentElement.hasAttribute('data-muted') || !preferences.sound || !window.AudioContext) return;
   audio ??= new AudioContext();
   void audio.resume().then(() => {
     const start = audio.currentTime;
@@ -446,7 +446,11 @@ if (destination) {
     library.append(link);
   }
   document.body.append(page);
-  if (!reducedMotion.matches) {
+  if (route === 'reading' && !reducedMotion.matches && !('onpagereveal' in window)) {
+    page.animate([{transform:'scale(.85)', opacity:.6}, {transform:'none', opacity:1}],
+      {duration:380, easing:'cubic-bezier(.18,.75,.25,1)'});
+  }
+  if (route !== 'reading' && !reducedMotion.matches) {
     const boot = document.createElement('div');
     boot.className = 'channel-boot';
     boot.setAttribute('role', 'status');

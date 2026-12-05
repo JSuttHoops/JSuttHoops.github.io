@@ -408,7 +408,7 @@ const destination = channels.find(channel => channel.id === route && !channel.la
 function createChannelPage(route, destination) {
   const page = document.createElement('main');
   page.className = 'channel-page ' + route;
-  page.innerHTML = '<header><img class="site-wordmark" src="/assets/images/jacob-sutton.png" width="454" height="64" alt="Jacob Sutton"><h1></h1></header><article><p class="lead"></p><div class="channel-library"></div></article><footer class="interior-dock"><a class="action-button" href="/">Channel Menu</a></footer>';
+  page.innerHTML = '<header><a class="home-logo" href="/" aria-label="Jacob Sutton, channel menu"><img class="site-wordmark" src="/assets/images/jacob-sutton.png" width="454" height="64" alt="Jacob Sutton"></a><h1></h1></header><article><p class="lead"></p><div class="channel-library"></div></article><footer class="interior-dock"><a class="action-button" href="/">Channel Menu</a></footer>';
   page.querySelector('h1').textContent = destination.title;
   page.querySelector('.lead').textContent = destination.description;
   const library = page.querySelector('.channel-library');

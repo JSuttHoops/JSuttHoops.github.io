@@ -33,7 +33,12 @@ html[data-return]::view-transition-new(root) { animation-name: screen-return-in;
 .console-header .music-toggle { margin-left:8px; }
 .channel-page header .music-toggle { margin-left:auto; }
 .channel-topline { position:relative; padding-right:60px; }
-.channel-topline .music-toggle, .book-viewer > .music-toggle { position:absolute; right:8px; top:6px; }
+.channel-topline .music-toggle {
+  position:absolute;
+  right:max(3vw,14px,env(safe-area-inset-right));
+  top:50%; transform:translateY(-50%);
+}
+.book-viewer > .music-toggle { position:absolute; right:8px; top:6px; }
 .book-viewer .book-spread { padding-top:52px; }
 
 @media (pointer: fine) {

@@ -444,8 +444,19 @@ body:has(.channel-dialog[open]) { overflow: hidden; }
 .book-spread p { margin:0; line-height:1.6; }
 .book-viewer footer { display:flex; align-items:center; flex-wrap:wrap; gap:16px; padding:12px 5%; border-top:2px solid #69b7ca; background:linear-gradient(#fbffff,#d6e5ea); }
 .book-viewer footer a { color:#285e72; }
-@media(max-width:520px) {
-  .book-spread { grid-template-columns:minmax(70px,1fr) minmax(0,2.4fr); align-items:start; }
+@media(max-width:650px) {
+  .book-viewer .book-spread {
+    grid-template-columns:minmax(0,1fr);
+    gap:18px;
+    padding:24px clamp(18px,5vw,30px);
+  }
+  .book-spread > img {
+    width:auto; max-width:60%; height:clamp(115px,22svh,185px);
+    justify-self:center;
+  }
+  .book-spread h2, .book-spread .book-author { display:block; text-align:center; }
+  .book-spread h3 { margin-top:20px; }
+  .book-viewer footer { gap:10px 16px; }
 }
 .writing .writing-stack { padding:clamp(12px,2vw,24px); border-radius:16px; background:linear-gradient(135deg,#253e66,#537598); box-shadow:inset 0 1px 4px #fff8,0 4px 12px #26456933; }
 .writing .featured-writing { display:grid; grid-template-columns:45% 1fr; align-content:center; column-gap:18px; }
@@ -480,7 +491,22 @@ body:has(.channel-dialog[open]) { overflow: hidden; }
 .reading .album-cover .book-title { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; font-size:12px; line-height:1.1; padding:3px 1px; }
 .shelf-source { display:inline-block; color:white; margin-top:8px; font-size:13px; }
 @media(max-width:750px) {
-  .reading .reading-shelf { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .reading .reading-shelf {
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    grid-auto-rows:1fr;
+    align-items:stretch;
+  }
+  .reading .reading-card { min-width:0; }
+  .reading .album-cover {
+    grid-template-rows:auto 2.2em;
+    align-content:start;
+    font-size:12px;
+    row-gap:3px;
+  }
+  .reading .album-cover .book-title {
+    box-sizing:content-box; max-width:100%; max-height:2.2em; padding:0;
+    overflow-wrap:anywhere;
+  }
   .reading .album-cover img { height:clamp(72px,17vw,120px); }
   .preview-stage .page-arrow { width:30px; height:42px; }
 }

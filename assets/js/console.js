@@ -14,10 +14,6 @@ function channelImage(filename) {
   return `/assets/images/channels/${filename}`;
 }
 
-function photo(filename, credit, id) {
-  return { src: channelImage(`${filename}.jpg`), credit, creditUrl: `https://unsplash.com/photos/${id}` };
-}
-
 function channelMedia(channel, preview = false) {
   const media = channel.media;
   if (!media) return artwork(channel.art);
@@ -29,7 +25,7 @@ function channelMedia(channel, preview = false) {
 }
 
 const channels = [
-  { id: 'about', title: 'About Mii Channel', kind: 'Profile', media: photo('about-desk', 'Gabriel Cox', '6e7F96dBlAA'), color: 'mint',
+  { id: 'about', title: 'About Mii Channel', kind: 'Profile', media: { src: channelImage('jacob-mii.webp'), type: 'mii-portrait', alt: 'Jacob in his blue hoodie and headphones' }, color: 'mint',
     description: 'I’m Jacob Sutton. I build basketball data projects, draft models, and small tools for making sense of the game. Some people know that work as JSuttHoops.',
     links: [['GitHub profile', repo], ['JSuttHoops on Substack', substack]] },
   { id: 'cerebro-hoops', title: 'CerebroHoops.com', kind: 'Basketball platform', color: 'cream',
@@ -415,11 +411,29 @@ function createChannelPage(route, destination) {
   if (route === 'reading') buildAlbum(library);
   if (route === 'writing') library.append(document.querySelector('.writing-stack'));
   if (route === 'about') {
-    const portrait = document.createElement('img');
-    portrait.className = 'profile-photo';
-    portrait.src = destination.media.src;
-    portrait.alt = '';
-    library.append(portrait, byId('about').querySelector('p'));
+    const plaza = document.createElement('section');
+    plaza.className = 'mii-plaza';
+    plaza.setAttribute('aria-label', 'Jacob’s Mii');
+    plaza.innerHTML = `<div class="mii-playfield">
+      <div class="mii-shadow"></div>
+      <button class="mii-figure" type="button" aria-label="Jacob, wave" aria-describedby="mii-guide">
+        <span class="mii-name">Jacob</span><img src="/assets/images/channels/jacob-mii.webp" alt="">
+      </button></div>
+      <div class="mii-tools" role="group" aria-label="Choose a pose" hidden>
+        <button type="button" data-pose="idle" aria-pressed="true">Relax</button>
+        <button type="button" data-pose="wave" aria-pressed="false">Wave</button>
+        <button type="button" data-pose="cheer" aria-pressed="false">Cheer</button>
+        <button type="button" data-pose="balance" aria-pressed="false">Balance</button>
+        <button type="button" data-pose="custom" aria-pressed="false">Pose Jacob</button>
+      </div><fieldset class="mii-joints" hidden><legend>Adjust pose</legend>
+        <label>Left arm <input type="range" name="leftArm" min="0" max="140" value="45"></label>
+        <label>Right arm <input type="range" name="rightArm" min="0" max="140" value="45"></label>
+        <label>Head tilt <input type="range" name="headTilt" min="-25" max="25" value="0"></label>
+      </fieldset><p id="mii-guide" hidden>Grab Jacob to lift him. Move him around and release to drop.</p>`;
+    library.append(plaza, byId('about').querySelector('p'));
+    import('./about-mii.js').then(module => module.mountMii(plaza)).catch(() => {
+      plaza.querySelector('.mii-figure').disabled = true;
+    });
   }
   if (route === 'menu') renderSettings(library);
   for (const [label, href] of destination.links ?? []) {

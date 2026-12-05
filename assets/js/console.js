@@ -153,15 +153,10 @@ function showPreview(channel) {
     credit.append(link);
   }
   const start = byId('channel-start');
-  const launch = document.createElement(channel.launch ? 'a' : 'button');
+  const launch = document.createElement('a');
   launch.textContent = 'Start';
   launch.className = 'action-button primary';
-  if (channel.launch) {
-    launch.href = channel.launch;
-  } else {
-    launch.type = 'button';
-    launch.addEventListener('click', enterChannel);
-  }
+  launch.href = channel.launch || '?channel=' + (channel.id || (channel === systemChannels.menu ? 'menu' : 'contact'));
   start.replaceChildren(launch);
   const index = channels.indexOf(channel);
   channelBack.hidden = channelNext.hidden = index < 0;
@@ -305,6 +300,46 @@ renderChannels();
 updateClock();
 setInterval(updateClock, 1000);
 byId('portfolio-content').hidden = true;
-consoleMenu.hidden = false;
-window.addEventListener('hashchange', openLinkedChannel);
-openLinkedChannel();
+const route = new URLSearchParams(location.search).get('channel');
+const destination = channels.find(channel => channel.id === route && !channel.launch)
+  || (route === 'contact' ? systemChannels.contact : route === 'menu' ? systemChannels.menu : null);
+if (destination) {
+  document.title = destination.title + ' · Jacob Sutton';
+  const page = document.createElement('main');
+  page.className = 'channel-page ' + route;
+  page.innerHTML = '<header><a class="action-button" href="/">‹ Channel Menu</a><span>Jacob Sutton</span></header><article><h1></h1><p class="lead"></p><div class="channel-library"></div></article>';
+  page.querySelector('h1').textContent = destination.title;
+  page.querySelector('.lead').textContent = destination.description;
+  const library = page.querySelector('.channel-library');
+  if (route === 'reading') library.append(document.querySelector('.reading-shelf'), byId('read-list'));
+  if (route === 'writing') library.append(document.querySelector('.writing-stack'));
+  if (route === 'about') {
+    const portrait = document.createElement('img');
+    portrait.className = 'profile-photo';
+    portrait.src = destination.media.src;
+    portrait.alt = '';
+    library.append(portrait, byId('about').querySelector('p'));
+  }
+  if (route === 'menu') renderSettings(library);
+  for (const [label, href] of destination.links ?? []) {
+    const link = document.createElement('a');
+    link.className = 'action-button';
+    link.textContent = label;
+    link.href = href;
+    library.append(link);
+  }
+  document.body.append(page);
+  if (!reducedMotion.matches) {
+    const boot = document.createElement('div');
+    boot.className = 'channel-boot';
+    boot.setAttribute('role', 'status');
+    boot.textContent = 'Opening ' + destination.title;
+    page.inert = true;
+    document.body.append(boot);
+    setTimeout(() => { boot.remove(); page.inert = false; }, 850);
+  }
+} else {
+  consoleMenu.hidden = false;
+  window.addEventListener('hashchange', openLinkedChannel);
+  openLinkedChannel();
+}

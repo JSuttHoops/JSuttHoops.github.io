@@ -65,39 +65,17 @@ let launchAttempt = 0;
 let opener = null;
 let zoom;
 let closingPreview = false;
-let audio;
 
 function readPreferences() {
   try {
     const saved = JSON.parse(localStorage.getItem('jsutt-console'));
-    return { sound: saved?.sound === true, hour24: saved?.hour24 === true };
+    return { sound: saved?.sound !== false, hour24: saved?.hour24 === true };
   } catch {
-    return { sound: false, hour24: false };
+    return { sound: true, hour24: false };
   }
 }
 
 const preferences = readPreferences();
-
-function playChime(closing = false) {
-  if (document.documentElement.hasAttribute('data-muted') || !preferences.sound || !window.AudioContext) return;
-  audio ??= new AudioContext();
-  void audio.resume().then(() => {
-    const start = audio.currentTime;
-    for (const [index, pitch] of (closing ? [587, 440] : [523, 784]).entries()) {
-      const oscillator = audio.createOscillator();
-      const volume = audio.createGain();
-      const note = start + index * 0.075;
-      oscillator.type = 'sine';
-      oscillator.frequency.value = pitch;
-      volume.gain.setValueAtTime(0.001, note);
-      volume.gain.exponentialRampToValueAtTime(0.11, note + 0.015);
-      volume.gain.exponentialRampToValueAtTime(0.001, note + 0.22);
-      oscillator.connect(volume).connect(audio.destination);
-      oscillator.start(note);
-      oscillator.stop(note + 0.22);
-    }
-  }).catch(() => {});
-}
 
 function updateClock() {
   const now = new Date();
@@ -135,7 +113,6 @@ function renderSettings(detail) {
       // The settings still apply to this visit if storage is unavailable.
     }
     updateClock();
-    if (target.name === 'sound') playChime();
   });
 }
 
@@ -207,7 +184,6 @@ function openChannel(channel, trigger) {
   if (!dialog.open) dialog.showModal();
   preview.querySelector('[data-close]').focus({ preventScroll: true });
   animateZoom(origin);
-  playChime();
 }
 
 function enterChannel() {
@@ -235,7 +211,6 @@ function enterChannel() {
   channelBody.hidden = false;
   dialog.scrollTop = 0;
   byId('back-to-preview').focus({ preventScroll: true });
-  playChime();
 }
 
 function browseChannel(direction) {
@@ -252,7 +227,6 @@ function browseChannel(direction) {
   }
   opener = grid.querySelector(`[data-channel="${channel.id}"]`);
   if (document.activeElement === document.body) preview.querySelector('[data-close]').focus();
-  playChime();
 }
 
 function closeChannel(fromHistory = false) {
@@ -329,7 +303,6 @@ dialog.addEventListener('close', () => {
   if (channels.some((channel) => `#${channel.id}` === location.hash)) {
     history.replaceState(null, '', `${location.pathname}${location.search}`);
   }
-  playChime(true);
 });
 
 function buildAlbum(library) {

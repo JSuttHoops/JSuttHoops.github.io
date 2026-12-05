@@ -2,9 +2,7 @@ import {
   Mesh, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Vector2, WebGLRenderer,
 } from '../third-party/three/three.module.min.js';
 
-const menu = document.getElementById('console');
-const dialog = document.getElementById('channel-dialog');
-const preview = dialog.querySelector('.channel-screen');
+const face = document.querySelector('.crt-face');
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const canvas = document.createElement('canvas');
 const context = canvas.getContext('webgl2', { alpha: true, antialias: false, powerPreference: 'low-power' });
@@ -94,7 +92,8 @@ function attachGlass() {
   const resize = new ResizeObserver(sizeGlass);
 
   function mountGlass() {
-    const destination = dialog.open ? preview : document.querySelector('.channel-page') || menu;
+    const modal = document.querySelector('dialog[open]');
+    const destination = modal?.querySelector('.channel-screen') || modal || face;
     if (surface === destination) return;
     resize.disconnect();
     surface = destination;
@@ -105,7 +104,7 @@ function attachGlass() {
     sizeGlass();
   }
 
-  new MutationObserver(mountGlass).observe(dialog, { attributes: true, attributeFilter: ['open'] });
+  new MutationObserver(mountGlass).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] });
   window.addEventListener('pointermove', (event) => {
     if (reduceMotion.matches || event.pointerType === 'touch' || !bounds.width || !bounds.height) return;
     const current = surface.getBoundingClientRect();

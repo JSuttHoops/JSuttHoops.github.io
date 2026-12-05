@@ -23,7 +23,19 @@
   button.setAttribute('aria-label', 'Mute audio');
   button.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="waves" d="M15 8q4 4 0 8m3-11q7 7 0 14"/><path class="silent" d="m16 9 5 6m0-6-5 6"/></svg>';
 
+  const clickSound = new Audio('/assets/audio/click.mp3');
+  clickSound.preload = 'auto';
+  clickSound.volume = .45;
   let muted = false;
+  document.addEventListener('click', event => {
+    const control = event.target.closest('button, a[href], input[type="checkbox"]');
+    if (!control || control.disabled || muted || control === button) return;
+    let enabled = true;
+    try { enabled = JSON.parse(localStorage.getItem('jsutt-console'))?.sound !== false; } catch {}
+    if (control.name === 'sound' ? !control.checked : !enabled) return;
+    clickSound.currentTime = 0;
+    clickSound.play().catch(() => {});
+  }, true);
   function unlock(event) {
     if (!button.contains(event.target)) play();
   }
@@ -47,7 +59,7 @@
     button.setAttribute('aria-pressed', String(muted));
     button.title = muted ? 'Unmute audio' : 'Mute audio';
     document.documentElement.toggleAttribute('data-muted', muted);
-    if (muted) { clearUnlock(); track.pause(); }
+    if (muted) { clearUnlock(); track.pause(); clickSound.pause(); }
     else play();
   }
 

@@ -31,20 +31,6 @@ a { color: #125b79; }
     radial-gradient(ellipse at 50% 0%, #fff 7%, #edf4f7 66%, #d8e6ed);
 }
 body:has(.console:not([hidden])) { background: #162d36; }
-.console::after, .channel-screen::after {
-  content: "";
-  position: absolute;
-  z-index: 8;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background:
-    repeating-linear-gradient(transparent 0 3px, #182b3609 3px 4px),
-    radial-gradient(ellipse at 50% 48%, transparent 57%, #3c627c0c 82%, #25455226 100%);
-  box-shadow: inset 0 0 0 1px #7794a46e, inset 0 0 28px #223c5326;
-}
-.crt-glass { position: absolute; z-index: 7; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
-
 .console-header {
   width: var(--stage-width);
   margin: 0 auto;

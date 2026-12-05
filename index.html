@@ -1,54 +1,75 @@
 ---
 title: Home
 description: Portfolio, writing, and basketball data work by Jacob Sutton.
+layout: console
 ---
 
-<main>
+<div id="console" class="console" hidden>
+  <header class="console-header">
+    <div class="console-brand">
+      <span class="brand-mark" aria-hidden="true">JS<span></span></span>
+      <div><h1>Jacob Sutton</h1><p>Channel Menu</p></div>
+    </div>
+    <a class="profile-link" href="https://github.com/JSuttHoops">GitHub <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main class="channels" aria-label="Portfolio channels">
+    <div class="channel-grid" id="channel-grid"></div>
+  </main>
+
+  <footer class="console-dock">
+    <svg class="dock-contour" viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="dock-fill" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#f4f9fc"/><stop offset="1" stop-color="#cbdbe4"/></linearGradient>
+        <linearGradient id="dock-edge"><stop stop-color="#81bbce"/><stop offset=".53" stop-color="#1ca9c3"/><stop offset="1" stop-color="#81bbce"/></linearGradient>
+      </defs>
+      <path fill="url(#dock-fill)" stroke="url(#dock-edge)" stroke-width="2" vector-effect="non-scaling-stroke" d="M-2 41H385C465 41 464 3 558 3H882C976 3 975 41 1055 41H1442V161H-2Z"/>
+    </svg>
+    <div class="dock-content">
+      <button class="dock-button" id="settings-button" type="button"><span class="dock-icon" id="settings-icon" aria-hidden="true"></span><span>Menu</span></button>
+      <div class="clock" aria-label="Local time and date">
+        <time id="clock-time" class="clock-time"></time>
+        <time id="clock-date" class="clock-date"></time>
+        <a class="cursor-credit" href="https://www.rw-designer.com/cursor-set/wii-cursor-by-stefano-tinaglia">Wii cursor artwork</a>
+      </div>
+      <button class="dock-button" id="contact-button" type="button"><span class="dock-icon" id="contact-icon" aria-hidden="true"></span><span>Contact</span></button>
+    </div>
+  </footer>
+</div>
+
+<dialog class="channel-dialog" id="channel-dialog" aria-labelledby="channel-title">
+  <div class="channel-screen">
+    <header class="channel-topline"><h2 id="channel-title"></h2></header>
+    <div id="channel-preview">
+      <div class="preview-stage" id="preview-stage">
+        <button class="page-arrow" id="channel-back" type="button" aria-label="Previous channel"><span aria-hidden="true"></span></button>
+        <div class="preview-media" id="preview-media"></div>
+        <button class="page-arrow next" id="channel-next" type="button" aria-label="Next channel"><span aria-hidden="true"></span></button>
+      </div>
+      <div class="preview-caption"><p id="preview-description"></p><p id="preview-credit"></p></div>
+      <footer class="preview-controls">
+        <button class="action-button" type="button" data-close>Channel Menu</button>
+        <span id="channel-start"></span>
+      </footer>
+    </div>
+    <div class="dialog-body" id="channel-body" hidden>
+      <p class="dialog-kind" id="channel-kind"></p>
+      <p id="channel-description"></p>
+      <div class="dialog-detail" id="channel-detail"></div>
+      <div class="dialog-actions">
+        <button class="action-button" type="button" id="back-to-preview">Back to Preview</button>
+        <div id="channel-actions"></div>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<main id="portfolio-content" class="portfolio-content">
   <section class="intro" aria-labelledby="home-title">
     <div class="intro-copy">
       <h1 id="home-title">Jacob Sutton</h1>
       <p>I build basketball data projects, draft models, and small tools for making sense of the game. Some people know that work as JSuttHoops.</p>
       <p>This site is the home base for the wider version of that work: portfolio pieces, writing, reading notes, and public experiments.</p>
-    </div>
-  </section>
-
-  <section class="section" id="basketball">
-    <div class="section-heading">
-      <h2>Basketball</h2>
-      <p>Writing, models, and public basketball projects.</p>
-    </div>
-
-    <div class="index-list">
-      <a class="index-row" href="https://jsutthoops.substack.com/">
-        <strong>JSuttHoops</strong>
-        <em>Basketball writing, draft notes, and ongoing work.</em>
-      </a>
-      <a class="index-row" href="https://jsutthoops.github.io/draft-nlp-model/draft-language-lab/index.html">
-        <strong>Draft Language Lab</strong>
-        <em>Can scouting reports predict NBA outcomes? NLP, LLMs, and sentiment analysis applied to player traits, outcomes, and 2026 prospect projections.</em>
-      </a>
-    </div>
-  </section>
-
-  <section class="section" id="work">
-    <div class="section-heading">
-      <h2>Work</h2>
-      <p>Project areas I expect to keep building out.</p>
-    </div>
-
-    <div class="index-list">
-      <a class="index-row" href="#">
-        <strong>Draft models</strong>
-        <em>Prospect boards, prediction experiments, and model notes.</em>
-      </a>
-      <a class="index-row" href="#">
-        <strong>College basketball tools</strong>
-        <em>Small utilities for schedules, player context, and team research.</em>
-      </a>
-      <a class="index-row" href="#">
-        <strong>Charts and reports</strong>
-        <em>Visual explanations, share cards, and scouting-adjacent analysis.</em>
-      </a>
     </div>
   </section>
 

@@ -1,15 +1,35 @@
-import { mkdir, readFile, writeFile, cp } from "node:fs/promises";
+import { mkdir, readFile, writeFile, cp, stat } from "node:fs/promises";
 import path from "node:path";
 
 const root = process.cwd();
 const siteDir = path.join(root, "_site");
+const localCursors = path.join(root, "_local", "console-cursors");
+
+async function renderLocalCursorStyle() {
+  try {
+    if (!(await stat(localCursors)).isDirectory()) return "";
+  } catch (error) {
+    if (error.code === "ENOENT") return "";
+    throw error;
+  }
+  await cp(localCursors, path.join(siteDir, "assets", "local-cursors"), { recursive: true });
+  return `<style>
+    @media (pointer: fine) {
+      .console, .channel-dialog {
+        --hand: url('/assets/local-cursors/Wii%20Cursor.cur'), auto;
+        --hand-link: url('/assets/local-cursors/wii-pointer-blue.cur'), pointer;
+        --hand-pressed: url('/assets/local-cursors/wii-grab.cur'), pointer;
+      }
+    }
+  </style>`;
+}
 
 function stripFrontMatter(source) {
   return source.replace(/^---[\s\S]*?---\s*/, "");
 }
 
 function parseFrontMatter(source) {
-  const match = source.match(/^---\n([\s\S]*?)\n---/);
+  const match = source.match(/^---\r?\n([\s\S]*?)\r?\n---/);
   const data = {};
 
   if (!match) {
@@ -33,15 +53,12 @@ function renderLiquidBasics(source, page = {}) {
     .replaceAll("{{ site.lang | default: 'en' }}", "en")
     .replaceAll("{{ page.description | default: site.description }}", description)
     .replaceAll("{% if page.title %}{{ page.title }} | {% endif %}{{ site.title }}", title)
-    .replaceAll("{{ '/' | relative_url }}", "/")
-    .replaceAll("{{ '/assets/css/main.css' | relative_url }}", "/assets/css/main.css")
-    .replaceAll("{{ '/assets/js/site.js' | relative_url }}", "/assets/js/site.js");
+    .replaceAll("{{ site.title }}", "Jacob Sutton")
+    .replaceAll(/{{\s*'([^']+)'\s*\|\s*relative_url\s*}}/g, "$1");
 }
 
 const layout = await readFile(path.join(root, "_layouts", "default.html"), "utf8");
 const navigation = [
-  '<a href="/#basketball">Basketball</a>',
-  '<a href="/#work">Work</a>',
   '<a href="/#writing">Writing</a>',
   '<a href="/#reading">Reading</a>',
   '<a href="/#about">About</a>',
@@ -71,8 +88,13 @@ function renderArticleLayout(content, page) {
 
 await mkdir(siteDir, { recursive: true });
 
-const indexSource = await readFile(path.join(root, "index.md"), "utf8");
-const indexHtml = renderDefault(stripFrontMatter(indexSource), parseFrontMatter(indexSource));
+const indexSource = await readFile(path.join(root, "index.html"), "utf8");
+const indexPage = parseFrontMatter(indexSource);
+const consoleLayout = await readFile(path.join(root, "_layouts", "console.html"), "utf8");
+const localCursorStyle = await renderLocalCursorStyle();
+const indexHtml = renderLiquidBasics(consoleLayout, indexPage)
+  .replace("</head>", `${localCursorStyle}\n  </head>`)
+  .replace("    {{ content }}", () => stripFrontMatter(indexSource).trim());
 await writeFile(path.join(siteDir, "index.html"), indexHtml);
 
 const articleLayoutSource = await readFile(path.join(root, "_layouts", "article.html"), "utf8");

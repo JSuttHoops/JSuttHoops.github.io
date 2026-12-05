@@ -296,6 +296,51 @@ dialog.addEventListener('close', () => {
   playChime(true);
 });
 
+function buildAlbum(library, dock) {
+  const covers = document.querySelector('.reading-shelf');
+  const catalog = byId('read-list');
+  const books = [...catalog.querySelectorAll('.catalog a')];
+  const viewer = document.createElement('dialog');
+  viewer.className = 'book-viewer';
+  viewer.setAttribute('aria-label', 'Book details');
+  library.append(covers, catalog, viewer);
+  for (const card of covers.children) {
+    const detail = card.cloneNode(true);
+    const button = document.createElement('button');
+    button.className = 'album-cover';
+    button.append(card.querySelector('img'), card.querySelector('.book-title'));
+    button.querySelector('img').alt = '';
+    card.replaceChildren(button);
+    button.onclick = () => {
+      const back = document.createElement('button');
+      back.className = 'action-button';
+      back.textContent = '‹ Back to shelf';
+      back.onclick = () => viewer.close();
+      viewer.replaceChildren(detail, back);
+      viewer.showModal();
+      back.focus();
+    };
+  }
+  const controls = document.createElement('div');
+  controls.className = 'album-controls';
+  controls.innerHTML = '<button class="action-button">‹ Previous</button><span role="status"></span><button class="action-button">Next ›</button>';
+  dock.append(controls);
+  const [prev, next] = controls.querySelectorAll('button');
+  let sheet = 0;
+  function turn(index) {
+    sheet = index;
+    covers.hidden = sheet !== 0;
+    catalog.hidden = sheet === 0;
+    books.forEach((book, i) => { book.hidden = Math.floor(i / 8) + 1 !== sheet; });
+    prev.disabled = sheet === 0;
+    next.disabled = sheet === Math.ceil(books.length / 8);
+    controls.querySelector('span').textContent = (sheet + 1) + ' / ' + (1 + Math.ceil(books.length / 8));
+  }
+  prev.onclick = () => turn(sheet - 1);
+  next.onclick = () => turn(sheet + 1);
+  turn(0);
+}
+
 renderChannels();
 updateClock();
 setInterval(updateClock, 1000);
@@ -307,11 +352,11 @@ if (destination) {
   document.title = destination.title + ' · Jacob Sutton';
   const page = document.createElement('main');
   page.className = 'channel-page ' + route;
-  page.innerHTML = '<header><a class="action-button" href="/">‹ Channel Menu</a><span>Jacob Sutton</span></header><article><h1></h1><p class="lead"></p><div class="channel-library"></div></article>';
+  page.innerHTML = '<header><span class="channel-monogram" aria-hidden="true">JS</span><h1></h1></header><article><p class="lead"></p><div class="channel-library"></div></article><footer class="interior-dock"><a class="action-button" href="/">‹ Channel Menu</a></footer>';
   page.querySelector('h1').textContent = destination.title;
   page.querySelector('.lead').textContent = destination.description;
   const library = page.querySelector('.channel-library');
-  if (route === 'reading') library.append(document.querySelector('.reading-shelf'), byId('read-list'));
+  if (route === 'reading') buildAlbum(library, page.querySelector('footer'));
   if (route === 'writing') library.append(document.querySelector('.writing-stack'));
   if (route === 'about') {
     const portrait = document.createElement('img');

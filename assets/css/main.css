@@ -626,3 +626,11 @@ em {
     display: none;
   }
 }
+
+body:has(.reader-return) {
+  background: linear-gradient(140deg,#d7e5ed,#b6cadf);
+  color: #253b50;
+}
+body:has(.reader-return) .heatmap-layer,body:has(.reader-return) .site-header { display:none; }
+.reader-return { display:inline-block; margin:12px 0 20px; border:1px solid #8eacbf; border-radius:30px; background:linear-gradient(white,#d9e8ed); padding:9px 18px; color:#28495a; font-weight:650; text-decoration:none; }
+.article-main:has(.reader-return) .article-shell { padding:clamp(18px,5vw,62px); border:2px solid white; border-top:8px solid #45669a; border-radius:18px; background:#fbfdff; box-shadow:0 5px 22px #263d5730; color:#233647; }

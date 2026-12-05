@@ -94,7 +94,7 @@ function attachGlass() {
   const resize = new ResizeObserver(sizeGlass);
 
   function mountGlass() {
-    const destination = dialog.open ? preview : menu;
+    const destination = dialog.open ? preview : document.querySelector('.channel-page') || menu;
     if (surface === destination) return;
     resize.disconnect();
     surface = destination;
